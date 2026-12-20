@@ -11,7 +11,7 @@ const search=$('query'), category=$('category-filter'), notice=$('notice');
 const previous=$('previous'),next=$('next');
 let book, transfer, pendingMark, bookmarkSearch, disposeSection, marksForSection;
 let writeTimer, searchTimer, prefsTimer, sectionVersion=0, searchOffset=0, dbAvailable=true;
-let preferences={font:20,theme:'sepia'};
+let fontSize=20;
 let progressWrites=Promise.resolve();
 
 function report(error){
@@ -20,18 +20,16 @@ function report(error){
 }
 
 function applyPreferences(){
-  document.body.dataset.theme=preferences.theme;
-  document.documentElement.style.setProperty('--reading-size',preferences.font+'px');
-  $('theme').value=preferences.theme;
-  $('smaller').disabled=preferences.font<=14;
-  $('larger').disabled=preferences.font>=38;
+  document.documentElement.style.setProperty('--reading-size',fontSize+'px');
+  $('smaller').disabled=fontSize<=14;
+  $('larger').disabled=fontSize>=38;
 }
 
-function updatePreferences(update){
-  preferences={...preferences,...update};
+function updateFont(size){
+  fontSize=size;
   applyPreferences();
   clearTimeout(prefsTimer);
-  prefsTimer=setTimeout(()=>savePreferences(preferences).catch(report),200);
+  prefsTimer=setTimeout(()=>savePreferences(fontSize).catch(report),200);
 }
 
 function fraction(){
@@ -310,9 +308,8 @@ $('toc').onclick=()=>panel('toc');
 $('marks').onclick=()=>panel('marks');
 previous.onclick=()=>move(book.index-1);
 next.onclick=()=>move(book.index+1);
-$('theme').onchange=event=>updatePreferences({theme:event.target.value});
-$('smaller').onclick=()=>updatePreferences({font:Math.max(14,preferences.font-2)});
-$('larger').onclick=()=>updatePreferences({font:Math.min(38,preferences.font+2)});
+$('smaller').onclick=()=>updateFont(Math.max(14,fontSize-2));
+$('larger').onclick=()=>updateFont(Math.min(38,fontSize+2));
 search.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadIndex(),180)};
 category.onchange=()=>loadIndex();
 content.addEventListener('scroll',()=>{
@@ -332,7 +329,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden')savePosition(readingPosition());
 });
 applyPreferences();
-loadPreferences().then(settings=>{preferences=settings;applyPreferences()}).catch(error=>{
+loadPreferences().then(({font})=>{fontSize=font;applyPreferences()}).catch(error=>{
   dbAvailable=false;
   report(error);
 });

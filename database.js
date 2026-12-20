@@ -27,5 +27,11 @@ export const getMarks=(params,signal)=>request('marcadores',{params,signal});
 export const getCategories=()=>request('categorias');
 export const saveMark=body=>request('marcadores',{body});
 export const deleteMark=id=>request('marcadores/'+encodeURIComponent(id),{method:'DELETE'});
-export const loadPreferences=()=>request('preferencias');
-export const savePreferences=body=>request('preferencias',{body});
+// The existing API still requires a theme field. Keep its saved value for compatibility.
+let storedTheme='dark';
+export async function loadPreferences(){
+  const {font,theme}=await request('preferencias');
+  storedTheme=theme||storedTheme;
+  return {font};
+}
+export const savePreferences=font=>request('preferencias',{body:{font,theme:storedTheme}});
