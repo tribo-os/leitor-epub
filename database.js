@@ -1,8 +1,14 @@
 import {desktopOrigin} from '/paje-ui/js/core/TriboOrigin.js';
 
-const root = new URL('/api/leitor/',location.protocol==='https:'?location.origin:desktopOrigin());
+const origin=location.protocol==='https:'?location.origin:desktopOrigin();
+const core=new URL('/api/leitor/',origin);
+const workspace=new URL('/api/apps/service-workspace.files/leitor/',origin);
+const service=location.protocol==='http'?fetch(new URL('preferencias',core),{
+  cache:'no-store',credentials:'include'
+}).then(response=>response.status===404?workspace:core,()=>workspace):Promise.resolve(core);
+
 async function request(route,{params,body,method=body?'POST':'GET',signal}={}){
-  const url=new URL(route,root);
+  const url=new URL(route,await service);
   if(params)url.search=new URLSearchParams(params);
   const response=await fetch(url,{method,signal,cache:'no-store',credentials:'include',
     headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});

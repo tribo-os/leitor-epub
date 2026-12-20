@@ -3,7 +3,7 @@
   "uuid": "3bd718f5-e91b-4ce3-97db-725d33ae1f48",
   "id": "tribo-os--3bd718f5e91b4ce397db725d33ae1f48",
   "nome": "Leitor EPUB",
-  "versao": "0.1.1",
+  "versao": "0.1.2",
   "categoria": "Produtividade",
   "descricao": "Leitura de EPUB com sumário, posição salva, marcadores, categorias e hashtags.",
   "licenca": "BSD-2-Clause",

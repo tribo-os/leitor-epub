@@ -1,3 +1,4 @@
+import {desktopOrigin} from '/paje-ui/js/core/TriboOrigin.js';
 import {pickWorkspace} from './seletor.js';
 import {acceptFiles} from '/paje-ui/js/core/WorkspaceMedia.js';
 import {readBook} from './workspace.js';
@@ -336,3 +337,36 @@ loadPreferences().then(settings=>{preferences=settings;applyPreferences()}).catc
   report(error);
 });
 acceptFiles(['application/epub+zip'],path=>open(path),report);
+
+function epubDefault(answer=null){
+  return new Promise((resolve,reject)=>{
+    const {port1,port2}=new MessageChannel();
+    const timeout=setTimeout(()=>{port1.close();reject(Error('O desktop não respondeu.'))},5000);
+    port1.onmessage=({data})=>{
+      clearTimeout(timeout);
+      port1.close();
+      if(data.error)reject(Error(data.error));else resolve(data);
+    };
+    parent.postMessage({type:'tribo:epub-default',answer},desktopOrigin(),[port2]);
+  });
+}
+
+if(window!==parent){
+  epubDefault().then(result=>{
+    if(result.state!=='ask')return;
+    const prompt=$('default-reader');
+    const error=prompt.querySelector('[role="alert"]');
+    prompt.querySelector('p').textContent=result.name+' abre arquivos EPUB atualmente.';
+    prompt.addEventListener('cancel',event=>event.preventDefault());
+    prompt.querySelector('form').onsubmit=async event=>{
+      event.preventDefault();
+      const buttons=[...event.currentTarget.querySelectorAll('button')];
+      buttons.forEach(button=>{button.disabled=true});
+      error.hidden=true;
+      try{await epubDefault(event.submitter.value==='yes');prompt.close()}
+      catch(e){error.textContent=e.message;error.hidden=false}
+      finally{buttons.forEach(button=>{button.disabled=false})}
+    };
+    prompt.showModal();
+  }).catch(error=>console.warn('Leitor EPUB · associação',error.message));
+}
