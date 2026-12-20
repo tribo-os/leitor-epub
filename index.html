@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leitor EPUB</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="/paje-ui/css/paje.css">
+  <link rel="stylesheet" href="./reader.css">
+  <script src="/paje-ui/js/core/WorkspacePicker.js"></script>
+</head>
+<body data-theme="sepia">
+  <header class="toolbar">
+    <button type="button" id="open">Abrir EPUB</button>
+    <h1 id="title">Leitor EPUB</h1>
+    <button type="button" id="toc" aria-expanded="false" aria-controls="sidebar" disabled>Sumário</button>
+    <button type="button" id="marks" aria-expanded="false" aria-controls="sidebar">Marcadores</button>
+    <button type="button" id="mark" disabled>Marcar trecho</button>
+    <label class="theme"><span>Tema</span><select id="theme"><option value="sepia">Sépia</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+    <div class="font" role="group" aria-label="Tamanho do texto">
+      <button type="button" id="smaller" aria-label="Diminuir fonte">A−</button>
+      <button type="button" id="larger" aria-label="Aumentar fonte">A+</button>
+    </div>
+  </header>
+  <main>
+    <aside id="sidebar" aria-label="Navegação" hidden>
+      <section id="chapters" hidden><h2>Sumário</h2><nav aria-label="Seções do livro"></nav></section>
+      <section id="annotations" hidden>
+        <h2>Marcadores</h2>
+        <label>Buscar<input type="search" id="query" placeholder="Trecho, nota ou #hashtag"></label>
+        <label>Categoria<select id="category-filter"><option value="">Todas as categorias</option></select></label>
+        <div id="mark-list"></div>
+      </section>
+    </aside>
+    <article id="content" aria-label="Texto do livro" tabindex="0">
+      <div class="welcome"><img src="./icon.svg" width="64" height="64" alt=""><p>Abra um EPUB do Workspace para começar.</p></div>
+    </article>
+  </main>
+  <footer>
+    <button type="button" id="previous" disabled>Anterior</button>
+    <div class="position"><span id="position"></span><progress aria-label="Progresso da leitura" max="100" value="0"></progress></div>
+    <button type="button" id="next" disabled>Próxima</button>
+  </footer>
+  <p id="notice" role="status" hidden></p>
+  <dialog id="annotation">
+    <form>
+      <h2>Marcar trecho</h2>
+      <blockquote></blockquote>
+      <label>Nota<textarea name="note" rows="3" maxlength="2000"></textarea></label>
+      <label>Categoria<input name="category" maxlength="80" list="categories"><datalist id="categories"></datalist></label>
+      <label>Hashtags<input name="tags" maxlength="240" placeholder="#estudo #matemática"></label>
+      <div class="dialog-actions">
+        <button type="button" id="remove-mark" hidden>Excluir</button>
+        <button type="button" id="cancel-mark">Cancelar</button>
+        <button type="submit">Salvar marcador</button>
+      </div>
+      <p role="alert" hidden></p>
+    </form>
+  </dialog>
+  <script type="module" src="./reader.js"></script>
+</body>
+</html>

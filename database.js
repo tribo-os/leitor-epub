@@ -1,0 +1,25 @@
+import {desktopOrigin} from '/paje-ui/js/core/TriboOrigin.js';
+
+const root = new URL('/api/leitor/',location.protocol==='https:'?location.origin:desktopOrigin());
+async function request(route,{params,body,method=body?'POST':'GET',signal}={}){
+  const url=new URL(route,root);
+  if(params)url.search=new URLSearchParams(params);
+  const response=await fetch(url,{method,signal,cache:'no-store',credentials:'include',
+    headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});
+  if(!response.ok){
+    if(response.status===401)throw Error('Entre novamente no Tribo OS para acessar seus marcadores.');
+    if(response.status===403||response.status===404)throw Error('O serviço de leitura ainda não está disponível nesta instalação do Tribo OS.');
+    const data=await response.json().catch(()=>null);
+    throw Error(typeof data?.detail==='string'?data.detail:'O serviço de leitura retornou HTTP '+response.status+'.');
+  }
+  return response.json();
+}
+
+export const progress=(path,signal)=>request('progresso',{params:{path},signal});
+export const saveProgress=body=>request('progresso',{body,signal:AbortSignal.timeout(6000)});
+export const getMarks=(params,signal)=>request('marcadores',{params,signal});
+export const getCategories=()=>request('categorias');
+export const saveMark=body=>request('marcadores',{body});
+export const deleteMark=id=>request('marcadores/'+encodeURIComponent(id),{method:'DELETE'});
+export const loadPreferences=()=>request('preferencias');
+export const savePreferences=body=>request('preferencias',{body});
