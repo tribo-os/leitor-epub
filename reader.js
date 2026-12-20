@@ -1,3 +1,4 @@
+import {pickWorkspace} from './seletor.js';
 import {acceptFiles} from '/paje-ui/js/core/WorkspaceMedia.js';
 import {readBook} from './workspace.js';
 import {openPackage,renderSection} from './epub.js';
@@ -300,7 +301,7 @@ function panel(name){
 
 $('open').onclick=async()=>{
   try{
-    const [path]=await window.TriboFiles.pick({accept:'.epub',pathsOnly:true});
+    const [path]=await pickWorkspace({accept:'.epub',pathsOnly:true,root:'Books',rootLabel:'Livros'});
     if(path)open(path);
   }catch(error){report(error)}
 };
